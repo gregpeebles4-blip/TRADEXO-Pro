@@ -1,0 +1,23 @@
+{
+  "name": "tradexopro",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@netlify/database": "^1.0.0",
+    "@netlify/functions": "^2.0.0",
+    "@netlify/identity": "^1.0.0",
+    "drizzle-orm": "beta"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "drizzle-kit": "beta",
+    "typescript": "^5.0.0",
+    "vite": "^5.4.0"
+  }
+}

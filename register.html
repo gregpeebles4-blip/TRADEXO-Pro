@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account · TRADEXO-PRO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-void: #040609;
+      --border-subtle: #1c2333;
+      --gold-base: #c9973d;
+      --gold-bright: #e5b96c;
+      --gold-light: #f5d28a;
+      --text-primary: #dce6f0;
+      --text-secondary: #7d92ac;
+      --text-muted: #3d4f63;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #3b82f6;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-void);
+      color: var(--text-primary);
+    }
+
+    .page-bg {
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 70% 60% at 85% 50%, rgba(201, 151, 61, 0.05) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 50% at 15% 20%, rgba(59, 130, 246, 0.03) 0%, transparent 50%),
+        linear-gradient(190deg, #08111e 0%, #040609 60%);
+    }
+
+    .page-grid {
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(201, 151, 61, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201, 151, 61, 0.025) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 80%);
+    }
+
+    .glow-1 {
+      position: fixed; width: 450px; height: 450px;
+      background: radial-gradient(circle, rgba(201, 151, 61, 0.07), transparent 70%);
+      top: -100px; left: 80px; pointer-events: none;
+    }
+
+    .glow-2 {
+      position: fixed; width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.04), transparent 70%);
+      bottom: 50px; right: 60px; pointer-events: none;
+    }
+
+    .page {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 24px 60px;
+    }
+
+    .brand {
+      position: fixed; top: 28px; left: 40px;
+      font-family: 'Syne', sans-serif;
+      font-size: 15px; font-weight: 800;
+      letter-spacing: 0.18em; color: var(--text-primary);
+      text-transform: uppercase; text-decoration: none; z-index: 10;
+    }
+    .brand em { font-style: normal; color: var(--gold-base); }
+
+    .auth-card {
+      width: 100%; max-width: 460px;
+      background: linear-gradient(145deg, rgba(11, 17, 27, 0.97), rgba(7, 11, 19, 0.98));
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(201, 151, 61, 0.13);
+      border-radius: 18px;
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(201, 151, 61, 0.04);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .auth-card.visible { opacity: 1; transform: translateY(0); }
+
+    .card-accent {
+      height: 3px;
+      background: linear-gradient(90deg, transparent 0%, var(--gold-base) 25%, var(--gold-bright) 60%, transparent 100%);
+    }
+
+    .card-body { padding: 40px 40px 36px; }
+
+    .card-eyebrow {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.22em;
+      text-transform: uppercase; color: var(--gold-base); margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 27px; font-weight: 800;
+      color: var(--text-primary); line-height: 1.2;
+    }
+
+    .card-subtitle {
+      margin-top: 7px; font-size: 14px;
+      color: var(--text-secondary); line-height: 1.5;
+    }
+
+    .card-header { margin-bottom: 28px; }
+
+    .message {
+      padding: 11px 15px; border-radius: 8px;
+      font-size: 13.5px; margin-bottom: 18px;
+      display: none; border-left: 3px solid; line-height: 1.45;
+    }
+    .message.success { background: rgba(34, 197, 94, 0.08); border-left-color: var(--green); color: #86efac; }
+    .message.error   { background: rgba(239, 68, 68, 0.08); border-left-color: var(--red);   color: #fca5a5; }
+    .message.info    { background: rgba(59, 130, 246, 0.08); border-left-color: var(--blue); color: #93c5fd; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    .form-group { margin-bottom: 18px; }
+    .form-row .form-group { margin-bottom: 0; }
+
+    .form-label {
+      display: block; font-size: 11.5px; font-weight: 600;
+      color: var(--text-secondary); margin-bottom: 7px;
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+
+    .form-input {
+      width: 100%; padding: 13px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      color: var(--text-primary);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      outline: none; -webkit-appearance: none;
+    }
+    .form-input::placeholder { color: var(--text-muted); }
+    .form-input:focus {
+      border-color: rgba(201, 151, 61, 0.55);
+      box-shadow: 0 0 0 3px rgba(201, 151, 61, 0.09);
+      background: rgba(255, 255, 255, 0.045);
+    }
+    .form-input.error-field {
+      border-color: rgba(239, 68, 68, 0.55);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08);
+    }
+
+    .input-wrapper { position: relative; }
+    .input-wrapper .form-input { padding-right: 48px; }
+
+    .toggle-password {
+      position: absolute; right: 14px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none;
+      color: var(--text-muted); cursor: pointer;
+      padding: 4px; display: flex; align-items: center;
+      transition: color 0.2s;
+    }
+    .toggle-password:hover { color: var(--text-secondary); }
+
+    .password-hint {
+      font-size: 12px; color: var(--text-muted);
+      margin-top: 6px; display: block;
+    }
+
+    .terms {
+      font-size: 13px; color: var(--text-secondary);
+      margin-top: 4px; margin-bottom: 2px; line-height: 1.5;
+    }
+    .terms a { color: var(--gold-bright); text-decoration: none; }
+    .terms a:hover { color: var(--gold-light); }
+
+    .btn-primary {
+      width: 100%; height: 50px;
+      background: linear-gradient(120deg, #a87828 0%, #c9973d 35%, #e5b96c 65%, #c9973d 100%);
+      background-size: 200% 100%;
+      border: none; border-radius: 9px;
+      color: #06090f;
+      font-family: 'Syne', sans-serif;
+      font-size: 13.5px; font-weight: 700;
+      letter-spacing: 0.13em; text-transform: uppercase;
+      cursor: pointer;
+      transition: background-position 0.45s ease, transform 0.12s, opacity 0.2s;
+      margin-top: 16px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary:hover { background-position: right center; }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .spinner {
+      width: 15px; height: 15px;
+      border: 2px solid rgba(6, 9, 15, 0.25);
+      border-top-color: #06090f;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .card-divider { height: 1px; background: var(--border-subtle); margin: 24px 0; }
+
+    .card-footer { text-align: center; }
+    .card-footer p { font-size: 14px; color: var(--text-secondary); }
+    .card-footer a {
+      color: var(--gold-bright); text-decoration: none;
+      font-weight: 500; transition: color 0.2s;
+    }
+    .card-footer a:hover { color: var(--gold-light); }
+
+    .confirm-section { display: none; }
+
+    .confirm-icon {
+      width: 64px; height: 64px;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+      color: #4ade80;
+    }
+
+    .confirm-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 24px; font-weight: 800;
+      text-align: center; margin-bottom: 12px;
+    }
+
+    .confirm-text {
+      font-size: 14px; color: var(--text-secondary);
+      text-align: center; line-height: 1.6;
+    }
+
+    .confirm-email {
+      display: inline-block;
+      color: var(--gold-bright); font-weight: 500;
+    }
+
+    .ticker-strip {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: 34px;
+      background: rgba(8, 11, 18, 0.92);
+      border-top: 1px solid var(--border-subtle);
+      display: flex; align-items: center; overflow: hidden;
+    }
+    .ticker-scroll {
+      display: flex; gap: 52px; padding: 0 20px;
+      animation: ticker 50s linear infinite;
+      white-space: nowrap;
+    }
+    .ticker-item { display: flex; align-items: center; gap: 7px; font-size: 11px; }
+    .ticker-pair { color: var(--text-secondary); font-weight: 500; }
+    .ticker-up { color: #4ade80; }
+    .ticker-dn { color: #f87171; }
+    @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    @media (max-width: 520px) {
+      .form-row { grid-template-columns: 1fr; }
+      .card-body { padding: 28px 24px; }
+      .brand { font-size: 13px; left: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-bg"></div>
+  <div class="page-grid"></div>
+  <div class="glow-1"></div>
+  <div class="glow-2"></div>
+
+  <a href="/" class="brand">TRADEXO<em>·PRO</em></a>
+
+  <main class="page">
+    <div class="auth-card" id="auth-card">
+      <div class="card-accent"></div>
+      <div class="card-body">
+
+        <!-- Registration form -->
+        <div id="register-section">
+          <div class="card-header">
+            <div class="card-eyebrow">New Account</div>
+            <h1 class="card-title">Join TRADEXO-PRO</h1>
+            <p class="card-subtitle">Create your account to start managing client follow-ups</p>
+          </div>
+
+          <div class="message" id="message"></div>
+
+          <form id="register-form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="first-name">First Name</label>
+                <input type="text" id="first-name" class="form-input" placeholder="Alex" autocomplete="given-name" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="last-name">Last Name</label>
+                <input type="text" id="last-name" class="form-input" placeholder="Rivera" autocomplete="family-name" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="email">Email Address</label>
+              <input type="email" id="email" class="form-input" placeholder="you@example.com" autocomplete="email" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="password">Password</label>
+              <div class="input-wrapper">
+                <input type="password" id="password" class="form-input" placeholder="Minimum 8 characters" autocomplete="new-password" required>
+                <button type="button" class="toggle-password" id="toggle-pw" aria-label="Show/hide password">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+              <span class="password-hint">At least 8 characters</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="confirm-password">Confirm Password</label>
+              <input type="password" id="confirm-password" class="form-input" placeholder="Repeat your password" autocomplete="new-password" required>
+            </div>
+
+            <p class="terms">
+              By creating an account, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+            </p>
+
+            <button type="submit" class="btn-primary" id="register-btn">
+              Create Account
+            </button>
+          </form>
+        </div>
+
+        <!-- Email confirmation sent section -->
+        <div id="confirm-section" class="confirm-section">
+          <div class="confirm-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.36 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.27 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.5a16 16 0 0 0 6 6l1.06-.66a2 2 0 0 1 2.11.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+              <polyline points="16 2 20 6 16 10"/>
+              <line x1="20" y1="6" x2="9" y2="6"/>
+            </svg>
+          </div>
+          <h2 class="confirm-title">Check your inbox</h2>
+          <p class="confirm-text">
+            We've sent a confirmation email to<br>
+            <span class="confirm-email" id="confirm-email-display"></span><br><br>
+            Click the link in the email to activate your account.
+          </p>
+        </div>
+
+        <div class="card-divider"></div>
+        <div class="card-footer">
+          <p>Already have an account? <a href="/login.html">Sign in</a></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="ticker-strip">
+    <div class="ticker-scroll">
+      <span class="ticker-item"><span class="ticker-pair">EUR/USD</span><span class="ticker-up">1.0847 +0.12%</span></span>
+      <span class="ticker-item"><span class="ticker-pair">GBP/USD</span><span class="ticker-dn">1.2634 -0.08%</span></span>
+      <span class="ticker-item"><span class="ticker-pair">USD/JPY</span><span class="ticker-up">149.83 +0.23%</span></span>
+      <span class="ticker-item"><span class="ticker-pair">USD/CHF</span><span class="ticker-dn">0.8912 -0.05%</span></span>
+      <span class="ticker-item"><span class="ticker-pair">AUD/USD</span><span class="ticker-up">0.6547 +0.18%</span></span>
+      <span class="ticker-item"><span class="ticker-pair">USD/CAD</span><span class="ticker-up">1.3542 +0.07%</span></span>
+      <span class="ticker-item"><span class="ticker-pair">NZD/USD</span><span class="ticker-dn">0.5978 -0.14%</span></span>
+      <span class="ticker-item"><span class="ticker-pair">EUR/GBP</span><span class="ticker-up">0.8586 +0.10%</span></span>
+      <span class="ticker-item"><span class="ticker-pair">XAU/USD</span><span class="ticker-up">2341.7 +0.31%</span></span>
+      <span class="ticker-item"><span class="ticker-pair">EUR/USD</span><span class="ticker-up">1.0847 +0.12%</span></span>
+      <span class="ticker-item"><span class="ticker-pair">GBP/USD</span><span class="ticker-dn">1.2634 -0.08%</span></span>
+      <span class="ticker-item"><span class="ticker-pair">USD/JPY</span><span class="ticker-up">149.83 +0.23%</span></span>
+      <span class="ticker-item"><span class="ticker-pair">USD/CHF</span><span class="ticker-dn">0.8912 -0.05%</span></span>
+      <span class="ticker-item"><span class="ticker-pair">AUD/USD</span><span class="ticker-up">0.6547 +0.18%</span></span>
+      <span class="ticker-item"><span class="ticker-pair">USD/CAD</span><span class="ticker-up">1.3542 +0.07%</span></span>
+      <span class="ticker-item"><span class="ticker-pair">NZD/USD</span><span class="ticker-dn">0.5978 -0.14%</span></span>
+      <span class="ticker-item"><span class="ticker-pair">EUR/GBP</span><span class="ticker-up">0.8586 +0.10%</span></span>
+      <span class="ticker-item"><span class="ticker-pair">XAU/USD</span><span class="ticker-up">2341.7 +0.31%</span></span>
+    </div>
+  </div>
+
+  <script type="module" src="/src/register.ts"></script>
+</body>
+</html>

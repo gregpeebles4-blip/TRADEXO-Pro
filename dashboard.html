@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Follow-Ups · TRADEXO-PRO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-void: #040609;
+      --bg-dark: #070b13;
+      --bg-surface: #0c1220;
+      --bg-raised: #111929;
+      --bg-hover: #141e30;
+      --border-subtle: #192032;
+      --border-main: #1f2d45;
+      --gold-base: #c9973d;
+      --gold-bright: #e5b96c;
+      --gold-light: #f5d28a;
+      --text-primary: #dce6f0;
+      --text-secondary: #7d92ac;
+      --text-muted: #3d4f63;
+      --status-new: #3b82f6;
+      --status-contacted: #8b5cf6;
+      --status-progress: #f59e0b;
+      --status-converted: #22c55e;
+      --status-lost: #64748b;
+      --priority-high: #ef4444;
+      --priority-med: #f59e0b;
+      --priority-low: #22c55e;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-void);
+      color: var(--text-primary);
+      overflow: hidden;
+    }
+
+    /* APP SHELL */
+    .app { display: flex; height: 100vh; overflow: hidden; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      background: #07090f;
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-logo {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .logo-mark {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px; font-weight: 800;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--text-primary);
+    }
+    .logo-mark em { font-style: normal; color: var(--gold-base); }
+
+    .logo-sub {
+      font-size: 11px; color: var(--text-muted);
+      margin-top: 3px; letter-spacing: 0.05em;
+    }
+
+    .sidebar-nav {
+      flex: 1; padding: 12px 10px;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 11px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px; font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      border: none; background: none;
+      width: 100%; text-align: left;
+    }
+    .nav-item:hover { background: var(--bg-raised); color: var(--text-primary); }
+    .nav-item.active {
+      background: rgba(201, 151, 61, 0.1);
+      color: var(--gold-bright);
+      box-shadow: inset 3px 0 0 var(--gold-base);
+    }
+
+    .nav-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.8; }
+    .nav-item.active .nav-icon { opacity: 1; }
+
+    .nav-section-label {
+      font-size: 10.5px; font-weight: 600;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 14px 12px 6px;
+    }
+
+    .sidebar-bottom {
+      padding: 14px 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .user-card {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    .user-avatar {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, var(--gold-base), var(--gold-bright));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 13px; font-weight: 700;
+      color: #06090f;
+      flex-shrink: 0;
+    }
+
+    .user-info { flex: 1; min-width: 0; }
+    .user-email {
+      font-size: 12.5px; color: var(--text-primary);
+      font-weight: 500;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      display: block;
+    }
+
+    .logout-btn {
+      background: none; border: none;
+      color: var(--text-muted); font-size: 12px;
+      cursor: pointer; padding: 0;
+      font-family: 'DM Sans', sans-serif;
+      transition: color 0.15s;
+      display: block; margin-top: 2px;
+    }
+    .logout-btn:hover { color: var(--red); }
+
+    /* MAIN CONTENT */
+    .main-content {
+      flex: 1; display: flex; flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-dark);
+    }
+
+    .content-header {
+      padding: 24px 28px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .page-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px; font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .page-sub {
+      font-size: 13px; color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .btn-new {
+      display: flex; align-items: center; gap: 7px;
+      padding: 10px 18px;
+      background: linear-gradient(120deg, #a87828, #c9973d 50%, #e5b96c);
+      background-size: 200% 100%;
+      border: none; border-radius: 8px;
+      color: #06090f;
+      font-family: 'Syne', sans-serif;
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      cursor: pointer;
+      transition: background-position 0.4s, transform 0.1s;
+    }
+    .btn-new:hover { background-position: right center; }
+    .btn-new:active { transform: scale(0.98); }
+
+    /* STATS */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .stat-tile {
+      padding: 18px 24px;
+      border-right: 1px solid var(--border-subtle);
+      position: relative;
+    }
+    .stat-tile:last-child { border-right: none; }
+
+    .stat-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px; font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 12px; color: var(--text-secondary);
+      margin-top: 5px; font-weight: 500;
+    }
+
+    .stat-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      position: absolute; top: 20px; right: 20px;
+    }
+    .stat-dot.new { background: var(--status-new); box-shadow: 0 0 8px var(--status-new); }
+    .stat-dot.contacted { background: var(--status-contacted); box-shadow: 0 0 8px var(--status-contacted); }
+    .stat-dot.progress { background: var(--status-progress); box-shadow: 0 0 8px var(--status-progress); }
+    .stat-dot.converted { background: var(--status-converted); box-shadow: 0 0 8px var(--status-converted); }
+
+    /* TABLE AREA */
+    .table-area {
+      flex: 1; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+
+    .table-toolbar {
+      display: flex; align-items: center; gap: 10px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .search-wrap {
+      position: relative; flex: 1; max-width: 300px;
+    }
+
+    .search-icon {
+      position: absolute; left: 12px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted); pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%; padding: 9px 12px 9px 36px;
+      background: var(--bg-raised);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-input:focus { border-color: var(--border-main); }
+
+    .filter-select {
+      padding: 9px 32px 9px 12px;
+      background: var(--bg-raised);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none; cursor: pointer;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%233d4f63' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      transition: border-color 0.15s;
+    }
+    .filter-select:focus { border-color: var(--border-main); }
+
+    .table-count {
+      margin-left: auto;
+      font-size: 13px; color: var(--text-muted);
+    }
+
+    /* TABLE */
+    .table-scroll {
+      flex: 1; overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-main) transparent;
+    }
+
+    .followups-table {
+      width: 100%; border-collapse: collapse;
+    }
+
+    .followups-table th {
+      padding: 12px 16px;
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--text-muted);
+      text-align: left;
+      background: var(--bg-dark);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky; top: 0; z-index: 1;
+      white-space: nowrap;
+    }
+
+    .followups-table tbody tr {
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background 0.12s;
+      cursor: pointer;
+    }
+    .followups-table tbody tr:hover { background: var(--bg-raised); }
+    .followups-table tbody tr:last-child { border-bottom: none; }
+
+    .followups-table td {
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    .contact-name { font-weight: 600; color: var(--text-primary); }
+    .contact-company { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+
+    .contact-detail { font-size: 13px; color: var(--text-secondary); }
+
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px; font-weight: 500;
+      white-space: nowrap;
+    }
+    .status-badge::before {
+      content: ''; width: 6px; height: 6px;
+      border-radius: 50%; background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .status-new_lead  { background: rgba(59,130,246,0.12); color: #93c5fd; }
+    .status-contacted { background: rgba(139,92,246,0.12); color: #c4b5fd; }
+    .status-in_progress { background: rgba(245,158,11,0.12); color: #fcd34d; }
+    .status-converted { background: rgba(34,197,94,0.12); color: #86efac; }
+    .status-lost      { background: rgba(100,116,139,0.12); color: #94a3b8; }
+
+    .priority-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12px;
+    }
+    .priority-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .priority-high .priority-dot { background: var(--priority-high); box-shadow: 0 0 6px var(--priority-high); }
+    .priority-medium .priority-dot { background: var(--priority-med); }
+    .priority-low .priority-dot { background: var(--priority-low); }
+    .priority-high  { color: #fca5a5; }
+    .priority-medium { color: #fcd34d; }
+    .priority-low   { color: #86efac; }
+
+    .next-date { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+    .next-date.overdue { color: #f87171; }
+
+    .actions-cell {
+      display: flex; gap: 6px; justify-content: flex-end;
+    }
+
+    .action-btn {
+      width: 30px; height: 30px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 6px; border: none; cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      color: var(--text-muted);
+      background: transparent;
+    }
+    .action-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .action-btn.delete-btn:hover { background: rgba(239, 68, 68, 0.1); color: #f87171; }
+
+    /* EMPTY STATE */
+    .empty-state {
+      display: none;
+      flex-direction: column; align-items: center; justify-content: center;
+      padding: 80px 24px; gap: 16px;
+    }
+
+    .empty-icon {
+      width: 64px; height: 64px;
+      background: var(--bg-raised);
+      border: 1px solid var(--border-main);
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .empty-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px; font-weight: 700;
+      color: var(--text-primary); text-align: center;
+    }
+
+    .empty-sub {
+      font-size: 14px; color: var(--text-secondary);
+      text-align: center; max-width: 300px; line-height: 1.6;
+    }
+
+    .empty-btn {
+      display: flex; align-items: center; gap: 7px;
+      padding: 10px 18px;
+      background: rgba(201, 151, 61, 0.1);
+      border: 1px solid rgba(201, 151, 61, 0.25);
+      border-radius: 8px; color: var(--gold-bright);
+      font-size: 14px; font-weight: 500;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .empty-btn:hover { background: rgba(201, 151, 61, 0.18); }
+
+    /* LOADING STATE */
+    .loading-state {
+      display: flex; flex-direction: column; gap: 1px;
+    }
+
+    .skeleton-row {
+      display: grid; grid-template-columns: 2fr 1.5fr 1.2fr 1fr 1fr 1fr;
+      gap: 16px; padding: 16px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+
+    .skeleton-cell {
+      height: 14px; background: var(--bg-raised);
+      border-radius: 4px;
+    }
+    .skeleton-cell.short { width: 60%; }
+    .skeleton-cell.tiny  { width: 40%; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(4, 6, 9, 0.85);
+      backdrop-filter: blur(4px);
+      align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      width: 100%; max-width: 560px;
+      background: linear-gradient(145deg, rgba(11, 17, 27, 0.99), rgba(8, 12, 20, 0.99));
+      border: 1px solid rgba(201, 151, 61, 0.15);
+      border-radius: 16px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.8);
+      overflow: hidden;
+      max-height: 90vh; overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-main) transparent;
+      animation: modal-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modal-in {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-accent {
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold-base) 30%, var(--gold-bright) 70%, transparent);
+    }
+
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 24px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px; font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .modal-close {
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg-raised);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px; color: var(--text-muted);
+      cursor: pointer; transition: all 0.15s; font-size: 18px;
+    }
+    .modal-close:hover { color: var(--text-primary); border-color: var(--border-main); }
+
+    .modal-body { padding: 22px 24px; }
+
+    .modal-form-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+      margin-bottom: 16px;
+    }
+    .modal-form-group { margin-bottom: 16px; }
+    .modal-form-row .modal-form-group { margin-bottom: 0; }
+
+    .modal-label {
+      display: block; font-size: 11.5px; font-weight: 600;
+      color: var(--text-secondary); margin-bottom: 6px;
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+
+    .modal-input, .modal-select, .modal-textarea {
+      width: 100%; padding: 11px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .modal-input:focus, .modal-select:focus, .modal-textarea:focus {
+      border-color: rgba(201, 151, 61, 0.5);
+      box-shadow: 0 0 0 3px rgba(201, 151, 61, 0.08);
+    }
+    .modal-input::placeholder, .modal-textarea::placeholder { color: var(--text-muted); }
+    .modal-select { -webkit-appearance: none; cursor: pointer; }
+    .modal-select option { background: #0c1220; }
+
+    .modal-textarea {
+      resize: vertical; min-height: 90px; max-height: 200px;
+    }
+
+    .modal-footer {
+      display: flex; justify-content: flex-end; gap: 10px;
+      padding: 16px 24px 22px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .btn-cancel {
+      padding: 10px 18px;
+      background: var(--bg-raised);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px; color: var(--text-secondary);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px; font-weight: 500;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .btn-cancel:hover { color: var(--text-primary); border-color: var(--border-main); }
+
+    .btn-save {
+      padding: 10px 22px;
+      background: linear-gradient(120deg, #a87828, #c9973d 50%, #e5b96c);
+      background-size: 200% 100%;
+      border: none; border-radius: 8px;
+      color: #06090f;
+      font-family: 'Syne', sans-serif;
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      cursor: pointer; transition: background-position 0.4s, transform 0.1s, opacity 0.2s;
+    }
+    .btn-save:hover { background-position: right center; }
+    .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .modal-error {
+      padding: 10px 14px; margin-bottom: 16px;
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      border-radius: 7px; color: #fca5a5;
+      font-size: 13px; display: none;
+    }
+
+    /* DELETE CONFIRM DIALOG */
+    .confirm-dialog {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(4, 6, 9, 0.9);
+      align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .confirm-dialog.open { display: flex; }
+
+    .confirm-box {
+      width: 100%; max-width: 360px;
+      background: #0c1220;
+      border: 1px solid var(--border-main);
+      border-radius: 14px;
+      padding: 28px 24px;
+      text-align: center;
+      animation: modal-in 0.2s ease;
+    }
+
+    .confirm-box-icon {
+      width: 52px; height: 52px;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px; color: #f87171;
+    }
+
+    .confirm-box-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px; font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .confirm-box-text {
+      font-size: 14px; color: var(--text-secondary);
+      line-height: 1.5; margin-bottom: 22px;
+    }
+
+    .confirm-box-actions { display: flex; gap: 10px; justify-content: center; }
+
+    .btn-delete {
+      padding: 10px 20px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 8px; color: #f87171;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .btn-delete:hover { background: rgba(239, 68, 68, 0.25); }
+
+    /* TOAST */
+    .toast-container {
+      position: fixed; bottom: 24px; right: 24px;
+      z-index: 300; display: flex; flex-direction: column; gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 16px;
+      background: #0c1220;
+      border: 1px solid var(--border-main);
+      border-radius: 10px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      font-size: 14px; color: var(--text-primary);
+      pointer-events: all;
+      animation: toast-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      max-width: 320px;
+    }
+
+    .toast.success { border-left: 3px solid var(--green); }
+    .toast.error   { border-left: 3px solid var(--red); }
+
+    .toast-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .toast.success .toast-dot { background: var(--green); }
+    .toast.error .toast-dot   { background: var(--red); }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateX(16px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* MOBILE SIDEBAR */
+    .mobile-header {
+      display: none;
+      align-items: center; justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: #07090f;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .mobile-header { display: flex; }
+      .app { flex-direction: column; }
+      .main-content { overflow: auto; }
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+      .stat-tile { border-bottom: 1px solid var(--border-subtle); }
+      .modal-form-row { grid-template-columns: 1fr; }
+      html, body { overflow: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-mark">TRADEXO<em>·PRO</em></div>
+        <div class="logo-sub">Trading CRM Platform</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Workspace</div>
+        <a href="/dashboard.html" class="nav-item active">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          Follow-Ups
+        </a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-card">
+          <div class="user-avatar" id="user-avatar">?</div>
+          <div class="user-info">
+            <span class="user-email" id="user-email">Loading...</span>
+            <button class="logout-btn" id="logout-btn">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+      <!-- Mobile header -->
+      <div class="mobile-header">
+        <div class="logo-mark" style="font-family:'Syne',sans-serif;font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;">TRADEXO<em style="font-style:normal;color:#c9973d">·PRO</em></div>
+        <button class="action-btn" id="mobile-logout" style="width:auto;padding:6px 12px;font-size:13px;">Sign out</button>
+      </div>
+
+      <!-- Header -->
+      <div class="content-header">
+        <div>
+          <h1 class="page-title">Follow-Ups</h1>
+          <p class="page-sub">Track and manage client interactions</p>
+        </div>
+        <button class="btn-new" id="new-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          New Follow-Up
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-bar" id="stats-bar">
+        <div class="stat-tile">
+          <div class="stat-dot new"></div>
+          <div class="stat-value" id="stat-total">—</div>
+          <div class="stat-label">Total Follow-Ups</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-dot new"></div>
+          <div class="stat-value" id="stat-new">—</div>
+          <div class="stat-label">New Leads</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-dot progress"></div>
+          <div class="stat-value" id="stat-progress">—</div>
+          <div class="stat-label">In Progress</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-dot converted"></div>
+          <div class="stat-value" id="stat-converted">—</div>
+          <div class="stat-label">Converted</div>
+        </div>
+      </div>
+
+      <!-- Table area -->
+      <div class="table-area">
+        <!-- Toolbar -->
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" class="search-input" id="search-input" placeholder="Search contacts...">
+          </div>
+          <select class="filter-select" id="filter-status">
+            <option value="">All Status</option>
+            <option value="new_lead">New Lead</option>
+            <option value="contacted">Contacted</option>
+            <option value="in_progress">In Progress</option>
+            <option value="converted">Converted</option>
+            <option value="lost">Lost</option>
+          </select>
+          <select class="filter-select" id="filter-priority">
+            <option value="">All Priority</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <span class="table-count" id="table-count"></span>
+        </div>
+
+        <!-- Scrollable table -->
+        <div class="table-scroll" id="table-scroll">
+          <!-- Loading state -->
+          <div class="loading-state" id="loading-state">
+            <div class="skeleton-row"><div class="skeleton-cell"></div><div class="skeleton-cell short"></div><div class="skeleton-cell tiny"></div><div class="skeleton-cell short"></div><div class="skeleton-cell tiny"></div><div class="skeleton-cell tiny"></div></div>
+            <div class="skeleton-row"><div class="skeleton-cell"></div><div class="skeleton-cell short"></div><div class="skeleton-cell tiny"></div><div class="skeleton-cell short"></div><div class="skeleton-cell tiny"></div><div class="skeleton-cell tiny"></div></div>
+            <div class="skeleton-row"><div class="skeleton-cell"></div><div class="skeleton-cell short"></div><div class="skeleton-cell tiny"></div><div class="skeleton-cell short"></div><div class="skeleton-cell tiny"></div><div class="skeleton-cell tiny"></div></div>
+          </div>
+
+          <!-- Table (hidden while loading) -->
+          <table class="followups-table" id="followups-table" style="display:none">
+            <thead>
+              <tr>
+                <th>Contact</th>
+                <th>Email / Phone</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Next Contact</th>
+                <th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="followups-tbody"></tbody>
+          </table>
+
+          <!-- Empty state -->
+          <div class="empty-state" id="empty-state">
+            <div class="empty-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <line x1="23" y1="11" x2="17" y2="11"/>
+                <line x1="20" y1="8" x2="20" y2="14"/>
+              </svg>
+            </div>
+            <h3 class="empty-title">No follow-ups yet</h3>
+            <p class="empty-sub">Start tracking your client relationships by adding your first follow-up.</p>
+            <button class="empty-btn" id="empty-add-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Add First Follow-Up
+            </button>
+          </div>
+
+          <!-- No results state -->
+          <div class="empty-state" id="no-results-state">
+            <div class="empty-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                <line x1="8" y1="11" x2="14" y2="11"/>
+              </svg>
+            </div>
+            <h3 class="empty-title">No results found</h3>
+            <p class="empty-sub">Try adjusting your search or filter criteria.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Create/Edit Modal -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-accent"></div>
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">New Follow-Up</h2>
+        <button class="modal-close" id="modal-close">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-error" id="modal-error"></div>
+        <form id="followup-form" novalidate>
+          <input type="hidden" id="edit-id">
+
+          <div class="modal-form-row">
+            <div class="modal-form-group">
+              <label class="modal-label" for="f-contact-name">Contact Name *</label>
+              <input type="text" id="f-contact-name" class="modal-input" placeholder="Full name" required>
+            </div>
+            <div class="modal-form-group">
+              <label class="modal-label" for="f-company">Company</label>
+              <input type="text" id="f-company" class="modal-input" placeholder="Organisation name">
+            </div>
+          </div>
+
+          <div class="modal-form-row">
+            <div class="modal-form-group">
+              <label class="modal-label" for="f-email">Email Address</label>
+              <input type="email" id="f-email" class="modal-input" placeholder="contact@example.com">
+            </div>
+            <div class="modal-form-group">
+              <label class="modal-label" for="f-phone">Phone Number</label>
+              <input type="tel" id="f-phone" class="modal-input" placeholder="+1 (555) 000-0000">
+            </div>
+          </div>
+
+          <div class="modal-form-row">
+            <div class="modal-form-group">
+              <label class="modal-label" for="f-status">Status</label>
+              <select id="f-status" class="modal-select">
+                <option value="new_lead">New Lead</option>
+                <option value="contacted">Contacted</option>
+                <option value="in_progress">In Progress</option>
+                <option value="converted">Converted</option>
+                <option value="lost">Lost</option>
+              </select>
+            </div>
+            <div class="modal-form-group">
+              <label class="modal-label" for="f-priority">Priority</label>
+              <select id="f-priority" class="modal-select">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-form-group">
+            <label class="modal-label" for="f-next-date">Next Contact Date</label>
+            <input type="date" id="f-next-date" class="modal-input">
+          </div>
+
+          <div class="modal-form-group">
+            <label class="modal-label" for="f-notes">Notes</label>
+            <textarea id="f-notes" class="modal-textarea" placeholder="Add any relevant notes or context..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" id="modal-cancel">Cancel</button>
+        <button class="btn-save" id="modal-save" type="button">Save Follow-Up</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm Dialog -->
+  <div class="confirm-dialog" id="confirm-dialog">
+    <div class="confirm-box">
+      <div class="confirm-box-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          <path d="M10 11v6"/><path d="M14 11v6"/>
+          <path d="M9 6V4h6v2"/>
+        </svg>
+      </div>
+      <h3 class="confirm-box-title">Delete Follow-Up?</h3>
+      <p class="confirm-box-text">This action cannot be undone. The follow-up record will be permanently deleted.</p>
+      <div class="confirm-box-actions">
+        <button class="btn-cancel" id="confirm-cancel">Keep it</button>
+        <button class="btn-delete" id="confirm-delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script type="module" src="/src/dashboard.ts"></script>
+</body>
+</html>
